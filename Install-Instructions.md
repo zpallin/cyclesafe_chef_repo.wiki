@@ -1,0 +1,82 @@
+# STEPS
+
+Installing cyclesafe_chef Vagrant VM
+
+### chefdk download
+
+Install ChefDK      = v0.3.5
+https://downloads.chef.io/chef-dk/
+
+Install VirtualBox  ~ v4.x
+https://www.virtualbox.org/wiki/Downloads
+
+Install Vagrant     = v1.6.5
+https://www.vagrantup.com/download-archive/v1.6.5.html
+  * ABSOLUTELY NOT 1.7.2
+
+### Change your hosts location for the VM address
+vi /etc/hosts
+192.168.33.10 cyclesafe.com
+
+This can be another url, just have to change Vagrantfile to include a chef.json entry:
+>   "cyclesafe_chef" => {
+>     ...    
+>     "hostname" => "yoururl.com"
+>   }
+
+### get into the cyclesafe_chef_repo
+cd /.../cyclesafe_chef_repo
+
+### add cookbooks_local and data_bags directory to the cyclesafe_chef_repo directory
+mkdir cookbooks_local && mkdir data_bags
+
+### install vagrant plugins
+vagrant plugin install <plugin>
+1. vagrant plugin install vagrant-omnibus
+2. vagrant plugin install vagrant-berkshelf # IGNORE WARNING AFTER INSTALL
+
+### install vagrant box
+vagrant box add ubuntu14.04 https://cloud-images.ubuntu.com/vagrant/trusty/current/trusty-server-cloudimg-amd64-vagrant-disk1.box
+
+### run the shell command to add paths to chefdk
+bash chefdk_path.sh
+. ~/.bashrc
+
+### add the secure data_bag information
+data_bags/keys/secret_key.json:
+>{
+>  "id": "secret_key",
+>  "key": "<PUT SECRET KEY HERE>"
+>}
+
+data_bags/passwords/database.json
+>{
+>  "id": "database",
+>  "mysql": "<PUT MYSQL PASSWORD HERE>"
+>}
+
+### git clone zpallin/cyclesafe_chef into cookbooks_local
+git clone https://github.com/zpallin/cyclesafe_chef.git
+
+### git clone zemadi/CycleSafe_deploy into the root of the cyclesafe_chef_repo
+git clone https://github.com/zemadi/CycleSafe_deploy.git
+
+### run vagrant up
+vagrant up
+
+# HOW TO EDIT
+
+
+Just make your changes directly into the zemadi/CycleSafe_deploy repo. 
+
+Test by going to cyclesafe.com (or your url that you chose) in your browser. No need to restart the machine.
+
+# FAQ
+
+- What if the db password needs to change?
+
+Any major system changes require running "vagrant destroy && vagrant up". Otherwise, "vagrant reload --provision" restarts the machine just fine.
+
+- What if I need to change django code?
+
+Well, two options. Change the code and then run "vagrant provision" or log with "vagrant ssh" and go to root with "sudo su" and run "supervisorctl restart cyclesafe" once you've made your changes in the local repo.
